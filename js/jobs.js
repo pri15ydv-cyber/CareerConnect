@@ -1,6 +1,10 @@
 const jobContainer = document.querySelector(".job-card-container");
 const searchInput = document.getElementById("jobSearch");
 const jobFilter = document.getElementById("jobFilter");
+function openApplicationForm(job) {
+    localStorage.setItem("selectedApplicationJob", JSON.stringify(job));
+    window.location.href = "apply.html";
+}
 
 function displayJobs() {
     const savedJobs = getSavedJobs();
@@ -28,8 +32,14 @@ function displayJobs() {
         applyButton.className = "apply-job-btn";
         applyButton.textContent = "Apply Now";
         applyButton.addEventListener("click", function() {
-            window.location.href = "apply.html";
-        });
+    openApplicationForm({
+        title: job.title,
+        company: job.company,
+        location: job.location,
+        type: job.type,
+        stipend: job.stipend
+    });
+});
         card.appendChild(applyButton);
 
         const detailsButton = document.createElement("button");
@@ -98,8 +108,18 @@ function setupExistingButtons() {
 
         if (applyButton) {
             applyButton.addEventListener("click", function() {
-                window.location.href = "apply.html";
-            });
+    const title = card.querySelector("h2").textContent;
+    const details = card.querySelectorAll("p");
+
+    const job = {
+        title: title,
+        company: details[0].innerText.replace("Company:", "").trim(),
+        location: details[1].innerText.replace("Location:", "").trim(),
+        type: details[2].innerText.replace("Type:", "").trim()
+    };
+
+    openApplicationForm(job);
+});
         }
 
         if (saveButton) {

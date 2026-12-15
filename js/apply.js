@@ -1,5 +1,16 @@
 const applicationForm = document.getElementById("applicationForm");
 
+// Get selected job details
+const selectedJob = JSON.parse(
+    localStorage.getItem("selectedApplicationJob")
+) || {
+    title: "Software Developer Intern",
+    company: "ABC Technologies",
+    location: "Noida",
+    type: "Internship"
+};
+document.getElementById("applyHeading").textContent =
+    "Apply for " + selectedJob.title;
 applicationForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -9,18 +20,26 @@ applicationForm.addEventListener("submit", function(event) {
         phone: document.getElementById("phone").value,
         resume: document.getElementById("resume").files[0].name,
         coverMessage: document.getElementById("coverMessage").value,
-        jobTitle: "Software Developer Intern",
-        company: "ABC Technologies",
-        location: "Noida",
-        type: "Internship",
+
+        jobTitle: selectedJob.title,
+        company: selectedJob.company,
+        location: selectedJob.location,
+        type: selectedJob.type,
+        stipend: selectedJob.stipend || "",
+
         status: "Applied"
     };
 
-    let applications = JSON.parse(localStorage.getItem("myApplications")) || [];
+    let applications = JSON.parse(
+        localStorage.getItem("myApplications")
+    ) || [];
 
     applications.push(application);
 
-    localStorage.setItem("myApplications", JSON.stringify(applications));
+    localStorage.setItem(
+        "myApplications",
+        JSON.stringify(applications)
+    );
 
     alert("Application submitted successfully!");
 

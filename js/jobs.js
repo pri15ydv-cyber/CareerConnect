@@ -1,70 +1,124 @@
+const jobContainer = document.querySelector(".job-card-container");
 const searchInput = document.getElementById("jobSearch");
-const jobCards = document.querySelectorAll(".job-card");
-
-searchInput.addEventListener("input", function() {
-
-    const searchText = searchInput.value.toLowerCase();
-
-    jobCards.forEach(function(card) {
-
-        const jobText = card.textContent.toLowerCase();
-
-        if (jobText.includes(searchText)) {
-            card.style.display = "block";
-        } else {
-            card.style.display = "none";
-        }
-
-    });
-
-});
-const saveButtons = document.querySelectorAll(".save-job-btn");
-
-saveButtons.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        button.textContent = "💚 Saved";
-
-    });
-
-});
-const applyButtons = document.querySelectorAll(".apply-job-btn");
-
-applyButtons.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        window.location.href = "apply.html";
-
-    });
-
-});
-const detailsButtons = document.querySelectorAll(".view-details-btn");
 const jobFilter = document.getElementById("jobFilter");
 
-jobFilter.addEventListener("change", function() {
+function displayJobs() {
+    const savedJobs = getSavedJobs();
 
+    // Remove only dynamically generated cards
+    document.querySelectorAll(".dynamic-job-card").forEach(function(card) {
+        card.remove();
+    });
+
+    savedJobs.forEach(function(job) {
+        const card = document.createElement("div");
+        card.className = "job-card dynamic-job-card";
+        card.dataset.type = job.type.toLowerCase();
+
+        const title = document.createElement("h2");
+        title.textContent = job.title;
+        card.appendChild(title);
+
+        addJobDetail(card, "Company:", job.company);
+        addJobDetail(card, "Location:", job.location);
+        addJobDetail(card, "Type:", job.type);
+        addJobDetail(card, "Stipend:", job.stipend);
+
+        const applyButton = document.createElement("button");
+        applyButton.className = "apply-job-btn";
+        applyButton.textContent = "Apply Now";
+        applyButton.addEventListener("click", function() {
+            window.location.href = "apply.html";
+        });
+        card.appendChild(applyButton);
+
+        const detailsButton = document.createElement("button");
+        detailsButton.className = "view-details-btn";
+        detailsButton.textContent = "View Details";
+        detailsButton.addEventListener("click", function() {
+        localStorage.removeItem("selectedStaticJobId");
+        localStorage.setItem("selectedJobId", job.id);
+        window.location.href = "job-details.html";
+        });
+        card.appendChild(detailsButton);
+
+        const saveButton = document.createElement("button");
+        saveButton.className = "save-job-btn";
+        saveButton.textContent = "❤️ Save Job";
+        saveButton.addEventListener("click", function() {
+            saveButton.textContent = "💚 Saved";
+        });
+        card.appendChild(saveButton);
+
+        jobContainer.appendChild(card);
+    });
+
+    applySearchAndFilter();
+}
+
+function addJobDetail(card, label, value) {
+    const paragraph = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = label;
+    paragraph.append(strong, " " + value);
+    card.appendChild(paragraph);
+}
+
+// Search and filter existing and newly added jobs
+function applySearchAndFilter() {
+    const searchText = searchInput.value.toLowerCase();
     const selectedType = jobFilter.value;
 
-    jobCards.forEach(function(card) {
+    const allCards = document.querySelectorAll(".job-card");
 
-        if (selectedType === "all" || card.dataset.type === selectedType) {
-            card.style.display = "block";
-        } else {
-            card.style.display = "none";
+    allCards.forEach(function(card) {
+        const jobText = card.textContent.toLowerCase();
+
+        const matchesSearch = jobText.includes(searchText);
+        const matchesType =
+            selectedType === "all" ||
+            card.dataset.type === selectedType;
+
+        card.style.display =
+            matchesSearch && matchesType ? "block" : "none";
+    });
+}
+
+searchInput.addEventListener("input", applySearchAndFilter);
+jobFilter.addEventListener("change", applySearchAndFilter);
+
+// Existing static job buttons
+function setupExistingButtons() {
+    document.querySelectorAll(".job-card:not(.dynamic-job-card)").forEach(function(card) {
+
+        const applyButton = card.querySelector(".apply-job-btn");
+        const saveButton = card.querySelector(".save-job-btn");
+        const detailsButton = card.querySelector(".view-details-btn");
+
+        if (applyButton) {
+            applyButton.addEventListener("click", function() {
+                window.location.href = "apply.html";
+            });
         }
 
+        if (saveButton) {
+            saveButton.addEventListener("click", function() {
+                saveButton.textContent = "💚 Saved";
+            });
+        }
+
+        if (detailsButton) {
+            detailsButton.addEventListener("click", function() {
+                localStorage.removeItem("selectedJobId");
+                localStorage.setItem("selectedStaticJobId", card.id);
+                window.location.href = "job-details.html";
+            });
+        }
     });
-
-});
-
-detailsButtons.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        window.location.href = "job-details.html";
-
-    });
-
-});
+}
+console.log("CareerConnect jobs.js loaded");
+console.log("Static job cards:", document.querySelectorAll(".job-card:not(.dynamic-job-card)").length);
+console.log("View buttons:", document.querySelectorAll(".job-card:not(.dynamic-job-card) .view-details-btn").length);
+setupExistingButtons();
+displayJobs();

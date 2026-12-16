@@ -82,6 +82,37 @@ if (staticJobId === "software-job") {
             selectedJob.deadline,
             selectedJob.description
         );
+
+    } else if (selectedJobId && selectedJobId.startsWith("db-")) {
+
+        fetch("/view-jobs")
+            .then(response => response.json())
+            .then(databaseJobs => {
+
+                const job = databaseJobs.find(function(item) {
+                    return "db-" + item.id === selectedJobId;
+                });
+
+                if (job) {
+                    showDetails(
+                        job.job_title,
+                        job.company,
+                        job.location,
+                        job.job_type,
+                        job.stipend,
+                        job.duration,
+                        job.deadline,
+                        job.description
+                    );
+                } else {
+                    jobDetails.textContent = "Job details not found.";
+                }
+            })
+            .catch(error => {
+                jobDetails.textContent = "Unable to load job details.";
+                console.log(error);
+            });
+
     } else {
         jobDetails.textContent = "Job details not found.";
     }

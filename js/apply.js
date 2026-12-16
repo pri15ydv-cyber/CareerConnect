@@ -1,6 +1,5 @@
 const applicationForm = document.getElementById("applicationForm");
 
-// Get selected job details
 const selectedJob = JSON.parse(
     localStorage.getItem("selectedApplicationJob")
 ) || {
@@ -9,9 +8,11 @@ const selectedJob = JSON.parse(
     location: "Noida",
     type: "Internship"
 };
+
 document.getElementById("applyHeading").textContent =
     "Apply for " + selectedJob.title;
-applicationForm.addEventListener("submit", function(event) {
+
+applicationForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const application = {
@@ -20,28 +21,48 @@ applicationForm.addEventListener("submit", function(event) {
         phone: document.getElementById("phone").value,
         resume: document.getElementById("resume").files[0].name,
         coverMessage: document.getElementById("coverMessage").value,
-
         jobTitle: selectedJob.title,
         company: selectedJob.company,
         location: selectedJob.location,
         type: selectedJob.type,
-        stipend: selectedJob.stipend || "",
-
-        status: "Applied"
+        stipend: selectedJob.stipend || ""
     };
 
-    let applications = JSON.parse(
-        localStorage.getItem("myApplications")
-    ) || [];
+    const formData = new URLSearchParams(application);
 
-    applications.push(application);
+    try {
+        const response = await fetch("/apply", {
+            method: "POST",
+            body: formData
+        });
 
-    localStorage.setItem(
-        "myApplications",
-        JSON.stringify(applications)
-    );
+        const result = await response.text();
 
-    alert("Application submitted successfully!");
+        if (!response.ok) {
+            alert("Error: " + result);
+            return;
+        }
 
-    window.location.href = "applications.html";
+        let applications = JSON.parse(
+            localStorage.getItem("myApplications")
+        ) || [];
+
+        applications.push({
+            ...application,
+            status: "Applied"
+        });
+
+        localStorage.setItem(
+            "myApplications",
+            JSON.stringify(applications)
+        );
+
+        alert(result);
+
+        window.location.href = "applications.html";
+
+    } catch (error) {
+        alert("Unable to submit application. Please try again.");
+        console.log(error);
+    }
 });

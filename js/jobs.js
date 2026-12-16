@@ -6,8 +6,32 @@ function openApplicationForm(job) {
     window.location.href = "apply.html";
 }
 
-function displayJobs() {
-    const savedJobs = getSavedJobs();
+async function displayJobs() {
+    let savedJobs = getSavedJobs();
+
+    try {
+        const response = await fetch("/view-jobs");
+        const databaseJobs = await response.json();
+
+        const formattedJobs = databaseJobs.map(function(job) {
+            return {
+                id: "db-" + job.id,
+                title: job.job_title,
+                company: job.company,
+                location: job.location,
+                type: job.job_type,
+                stipend: job.stipend,
+                duration: job.duration,
+                deadline: job.deadline,
+                description: job.description
+            };
+        });
+
+        savedJobs = [...formattedJobs, ...savedJobs];
+
+    } catch (error) {
+        console.log("Could not load database jobs:", error);
+    }
 
     // Remove only dynamically generated cards
     document.querySelectorAll(".dynamic-job-card").forEach(function(card) {

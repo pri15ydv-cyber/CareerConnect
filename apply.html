@@ -18,22 +18,17 @@
 <section>
     <h1 id="applyHeading">Apply for Job</h1>
 
-        <form id="applicationForm">
+        <form id="applicationForm" action="/apply" method="POST">
 
-    <label>Full Name</label>
-    <input type="text" id="fullName" placeholder="Enter your full name" required>
+    <input type="text" id="fullName" name="name" placeholder="Enter your full name" required>
 
-    <label>Email</label>
-    <input type="email" id="email" placeholder="Enter your email" required>
+<input type="email" id="email" name="email" placeholder="Enter your email" required>
 
-    <label>Phone Number</label>
-    <input type="tel" id="phone" placeholder="Enter your phone number" required>
+<input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
 
-    <label>Upload Resume</label>
-    <input type="file" id="resume" required>
+<input type="file" id="resume" name="resume" required>
 
-    <label>Cover Message</label>
-    <textarea id="coverMessage" placeholder="Write a short message about yourself"></textarea>
+<textarea id="coverMessage" name="coverMessage" placeholder="Write a short message about yourself"></textarea>
 
     <button type="submit">Submit Application</button>
 

@@ -151,6 +151,24 @@ def view_applications():
     conn.close()
 
     return [dict(application) for application in applications]
+# Update Application Status
+@app.route("/update-application-status", methods=["POST"])
+def update_application_status():
+    application_id = request.form["id"]
+    status = request.form["status"]
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE applications SET status = ? WHERE id = ?",
+        (status, application_id)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return "Application Status Updated Successfully!"
 
 if __name__ == "__main__":
     app.run(debug=True)

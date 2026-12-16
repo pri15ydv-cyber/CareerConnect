@@ -1,33 +1,29 @@
 let currentEditingJobId = null;
+let databaseJobs = [];
 
-// Load jobs from browser storage
-function loadJobs() {
-    let jobs = getSavedJobs();
+// Load jobs from SQLite database
+async function loadJobs() {
+    try {
+        const response = await fetch("/view-jobs");
+        const jobs = await response.json();
 
-    if (jobs.length === 0) {
-        jobs = [
-            {
-                id: "job1",
-                title: "Software Developer Intern",
-                company: "ABC Technologies",
-                location: "Noida",
-                type: "Internship",
-                stipend: "₹15,000/month"
-            },
-            {
-                id: "job2",
-                title: "Web Development Intern",
-                company: "XYZ Solutions",
-                location: "Delhi",
-                type: "Internship",
-                stipend: "To be announced"
-            }
-        ];
+        const formattedJobs = jobs.map(function(job) {
+            return {
+                id: job.id,
+                title: job.job_title,
+                company: job.company,
+                location: job.location,
+                type: job.job_type,
+                stipend: job.stipend
+            };
+        });
+       databaseJobs = formattedJobs;
+        displayJobs(formattedJobs);
 
-        saveJobs(jobs);
+    } catch (error) {
+        console.log(error);
+        alert("Unable to load jobs from database.");
     }
-
-    displayJobs(jobs);
 }
 
 // Display saved jobs on the page
@@ -82,8 +78,7 @@ function addDetail(card, label, value) {
 }
 
 function editJob(jobId) {
-    const jobs = getSavedJobs();
-    const job = jobs.find(function(item) {
+    const job = databaseJobs.find(function(item) {
         return item.id === jobId;
     });
 
@@ -153,9 +148,51 @@ function cancelEdit() {
     currentEditingJobId = null;
 }
 
-function deleteJob(jobId) {
-    const jobs = getSavedJobs();
-    const job = jobs.find(function(item) {
+async function saveJobChanges() {
+    if (currentEditingJobId === null) return;
+
+    const formData = new URLSearchParams();
+
+    formData.append("id", currentEditingJobId);
+    formData.append("title", document.getElementById("editTitle").value.trim());
+    formData.append("company", document.getElementById("editCompany").value.trim());
+    formData.append("location", document.getElementById("editLocation").value.trim());
+    formData.append("type", document.getElementById("editType").value);
+    formData.append("stipend", document.getElementById("editStipend").value.trim());
+
+    if (
+        !formData.get("title") ||
+        !formData.get("company") ||
+        !formData.get("location") ||
+        !formData.get("stipend")
+    ) {
+        alert("Please fill in all fields.");
+        return;
+    }
+
+    try {
+        const response = await fetch("/update-job", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.text();
+
+        alert(result);
+
+        currentEditingJobId = null;
+        document.getElementById("editJobForm").style.display = "none";
+
+        loadJobs();
+
+    } catch (error) {
+        alert("Unable to update job.");
+        console.log(error);
+    }
+}
+// Delete Job from Database
+async function deleteJob(jobId) {
+    const job = databaseJobs.find(function(item) {
         return item.id === jobId;
     });
 
@@ -166,16 +203,26 @@ function deleteJob(jobId) {
     );
 
     if (confirmDelete) {
-        const updatedJobs = jobs.filter(function(item) {
-            return item.id !== jobId;
-        });
+        try {
+            const formData = new URLSearchParams();
+            formData.append("id", jobId);
 
-        saveJobs(updatedJobs);
-        displayJobs(updatedJobs);
+            const response = await fetch("/delete-job", {
+                method: "POST",
+                body: formData
+            });
 
-        alert("Job deleted successfully!");
+            const result = await response.text();
+
+            alert(result);
+
+            loadJobs();
+
+        } catch (error) {
+            alert("Unable to delete job.");
+            console.log(error);
+        }
     }
 }
-
 // Show saved jobs when the page opens
 loadJobs();

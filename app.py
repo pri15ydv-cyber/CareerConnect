@@ -169,6 +169,45 @@ def update_application_status():
     conn.close()
 
     return "Application Status Updated Successfully!"
+# Update Job in Database
+@app.route("/update-job", methods=["POST"])
+def update_job():
+    job_id = request.form.get("id")
+    title = request.form.get("title")
+    company = request.form.get("company")
+    location = request.form.get("location")
+    job_type = request.form.get("type")
+    stipend = request.form.get("stipend")
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE jobs
+        SET job_title = ?, company = ?, location = ?,
+            job_type = ?, stipend = ?
+        WHERE id = ?
+    """, (title, company, location, job_type, stipend, job_id))
+
+    conn.commit()
+    conn.close()
+
+    return "Job Updated Successfully!"
+
+# Delete Job from Database
+@app.route("/delete-job", methods=["POST"])
+def delete_job():
+    job_id = request.form.get("id")
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
+
+    conn.commit()
+    conn.close()
+
+    return "Job Deleted Successfully!"
 
 if __name__ == "__main__":
     app.run(debug=True)

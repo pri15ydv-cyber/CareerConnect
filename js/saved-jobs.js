@@ -1,23 +1,65 @@
-const removeJobBtn = document.getElementById("removeJobBtn");
+const SAVED_JOBS_KEY = "careerConnectSavedJobs";
 
-removeJobBtn.addEventListener("click", function() {
+function displaySavedJobs() {
+    const container = document.querySelector(".cards");
 
-    const jobCard = removeJobBtn.closest(".card");
+    const savedJobs = JSON.parse(localStorage.getItem(SAVED_JOBS_KEY)) || [];
 
-    jobCard.remove();
+    container.innerHTML = "";
 
-    alert("Job removed from Saved Jobs.");
+    if (savedJobs.length === 0) {
+        container.innerHTML = "<p>No saved jobs found.</p>";
+        return;
+    }
 
-});
-const savedJobDetailsBtn = document.getElementById("savedJobDetailsBtn");
+    savedJobs.forEach(function(job, index) {
 
-savedJobDetailsBtn.addEventListener("click", function() {
+        const card = document.createElement("div");
+        card.className = "card";
 
-    window.location.href = "job-details.html";
+        card.innerHTML = `
+            <h2>${job.title}</h2>
+            <p><strong>Company:</strong> ${job.company}</p>
+            <p><strong>Location:</strong> ${job.location}</p>
+            <p><strong>Type:</strong> ${job.type}</p>
+            <button class="remove-job-btn">Remove from Saved</button>
+            <button class="details-job-btn">View Details</button>
+            <button class="apply-job-btn">Apply Now</button>
+        `;
 
-});
-const savedJobApplyBtn = document.getElementById("savedJobApplyBtn");
+        card.querySelector(".remove-job-btn").addEventListener("click", function() {
+            removeSavedJob(index);
+        });
 
-savedJobApplyBtn.addEventListener("click", function() {
-    window.location.href = "apply.html";
-});
+        card.querySelector(".details-job-btn").addEventListener("click", function() {
+            if (job.id && job.id.startsWith("db-")) {
+                localStorage.removeItem("selectedStaticJobId");
+                localStorage.setItem("selectedJobId", job.id);
+            } else if (job.id) {
+                localStorage.removeItem("selectedJobId");
+                localStorage.setItem("selectedStaticJobId", job.id);
+            }
+
+            window.location.href = "job-details.html";
+        });
+
+        card.querySelector(".apply-job-btn").addEventListener("click", function() {
+            localStorage.setItem("selectedApplicationJob", JSON.stringify(job));
+            window.location.href = "apply.html";
+        });
+
+        container.appendChild(card);
+    });
+}
+
+function removeSavedJob(index) {
+    const savedJobs = JSON.parse(localStorage.getItem(SAVED_JOBS_KEY)) || [];
+
+    savedJobs.splice(index, 1);
+
+    localStorage.setItem(SAVED_JOBS_KEY, JSON.stringify(savedJobs));
+
+    displaySavedJobs();
+}
+
+displaySavedJobs();

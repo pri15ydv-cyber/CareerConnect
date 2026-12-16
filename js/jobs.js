@@ -5,6 +5,25 @@ function openApplicationForm(job) {
     localStorage.setItem("selectedApplicationJob", JSON.stringify(job));
     window.location.href = "apply.html";
 }
+function addToSavedJobs(job) {
+    let savedJobs = JSON.parse(localStorage.getItem("careerConnectSavedJobs")) || [];
+
+    const alreadySaved = savedJobs.some(function(savedJob) {
+        return savedJob.title === job.title &&
+               savedJob.company === job.company;
+    });
+
+    if (alreadySaved) {
+        alert("This job is already saved!");
+        return;
+    }
+
+    savedJobs.push(job);
+
+    localStorage.setItem("careerConnectSavedJobs", JSON.stringify(savedJobs));
+
+    alert("Job saved successfully!");
+}
 
 async function displayJobs() {
     let savedJobs = getSavedJobs();
@@ -147,10 +166,22 @@ function setupExistingButtons() {
         }
 
         if (saveButton) {
-            saveButton.addEventListener("click", function() {
-                saveButton.textContent = "💚 Saved";
-            });
-        }
+    saveButton.addEventListener("click", function() {
+
+        const details = card.querySelectorAll("p");
+
+        const job = {
+            id: card.id,
+            title: card.querySelector("h2").textContent,
+            company: details[0].innerText.replace("Company:", "").trim(),
+            location: details[1].innerText.replace("Location:", "").trim(),
+            type: details[2].innerText.replace("Type:", "").trim()
+        };
+
+        addToSavedJobs(job);
+        saveButton.textContent = "💚 Saved";
+    });
+}
 
         if (detailsButton) {
             detailsButton.addEventListener("click", function() {
